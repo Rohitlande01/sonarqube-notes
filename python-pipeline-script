@@ -1,0 +1,40 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Rohitlande01/python1.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    echo "Installing Python Dependencies"
+
+                    python3 -m pip install -r requirements.txt
+
+                    python3 --version
+                '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv("mysonar") {
+                    sh '''
+                        sonar-scanner \
+                        -Dsonar.projectKey=python-project \
+                        -Dsonar.projectName=python-project \
+                        -Dsonar.sources=. \
+                        -Dsonar.exclusions=venv/**,.venv/**,__pycache__/**,*.pyc
+                    '''
+                }
+            }
+        }
+    }
+}
