@@ -1,0 +1,37 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Rohitlande01/html-project1.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    echo "Checking HTML Files"
+                    ls -l
+                '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv("mysonar") {
+                    sh '''
+                        sonar-scanner \
+                        -Dsonar.projectKey=html-project \
+                        -Dsonar.projectName=html-project \
+                        -Dsonar.sources=. \
+                        -Dsonar.exclusions=.git/**,*.tar
+                    '''
+                }
+            }
+        }
+    }
+}
