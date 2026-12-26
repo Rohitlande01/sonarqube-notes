@@ -1,0 +1,40 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Rohitlande01/php1.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    echo "Checking PHP Application"
+
+                    php -v
+
+                    find . -name "*.php"
+                '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv("mysonar") {
+                    sh '''
+                        sonar-scanner \
+                        -Dsonar.projectKey=php-project \
+                        -Dsonar.projectName=php-project \
+                        -Dsonar.sources=. \
+                        -Dsonar.exclusions=vendor/**,*.tar
+                    '''
+                }
+            }
+        }
+    }
+}
