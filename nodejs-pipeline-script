@@ -1,0 +1,41 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Rohitlande01/node1.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    echo "Installing Node Dependencies"
+
+                    npm install
+
+                    node --version
+                    npm --version
+                '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv("mysonar") {
+                    sh '''
+                        sonar-scanner \
+                        -Dsonar.projectKey=node-project \
+                        -Dsonar.projectName=node-project \
+                        -Dsonar.sources=. \
+                        -Dsonar.exclusions=node_modules/**,coverage/**,*.tar
+                    '''
+                }
+            }
+        }
+    }
+}
