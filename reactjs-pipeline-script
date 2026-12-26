@@ -1,0 +1,42 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Rohitlande01/sample-react.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    echo "Installing React Dependencies"
+
+                    npm install
+
+                    echo "Building React Application"
+
+                    npm run build
+                '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv("mysonar") {
+                    sh '''
+                        sonar-scanner \
+                        -Dsonar.projectKey=react-project \
+                        -Dsonar.projectName=react-project \
+                        -Dsonar.sources=src \
+                        -Dsonar.exclusions=node_modules/**,dist/**,coverage/**
+                    '''
+                }
+            }
+        }
+    }
+}
